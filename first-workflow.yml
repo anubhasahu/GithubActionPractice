@@ -1,1 +1,27 @@
 
+
+name: My First Workflow
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  first-job:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Welcome Message
+        run: echo "Hello! My first GitHub Action is running."
+
+      - name: Display Node Version
+        run: node --version
+
+      - name: Display NPM Version
+        run: npm --version
+
+      - name: Completion Message
+        run: echo "GitHub Actions workflow completed successfully!"
