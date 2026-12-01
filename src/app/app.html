@@ -1,0 +1,149 @@
+<div class="shell">
+  <header class="topbar">
+    <div class="brand-mark">EM</div>
+    <div>
+      <div class="brand-title">PeopleHub</div>
+      <div class="brand-subtitle">Employee Management</div>
+    </div>
+    <span class="topbar-tag">TRAINING PROJECT</span>
+  </header>
+
+  <main class="content">
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">WORKSPACE / PEOPLE</p>
+        <h1>Employees</h1>
+        <p class="subtitle">Manage your team in one simple place.</p>
+      </div>
+      <button class="primary-button" (click)="openAddForm()">＋ Add employee</button>
+    </section>
+
+    <section class="summary-grid">
+      <article class="summary-card">
+        <span class="summary-label">Total employees</span>
+        <strong>{{ employees.length }}</strong>
+        <span class="summary-note">People in your workspace</span>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Departments</span>
+        <strong>{{ departmentCount }}</strong>
+        <span class="summary-note">Across the organisation</span>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Showing</span>
+        <strong>{{ filteredEmployees.length }}</strong>
+        <span class="summary-note">Matching your search</span>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Team directory</h2>
+          <p>View and manage employee details.</p>
+        </div>
+        <input
+          class="search-input"
+          type="search"
+          placeholder="Search by employee name..."
+          [value]="searchTerm"
+          (input)="onSearch($event)"
+          aria-label="Search employees by name">
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>EMPLOYEE</th>
+              <th>JOB TITLE</th>
+              <th>DEPARTMENT</th>
+              <th>EMAIL</th>
+              <th class="actions-heading">ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (employee of filteredEmployees; track employee.id) {
+              <tr>
+                <td>
+                  <div class="person-cell">
+                    <span class="avatar">{{ initials(employee.name) }}</span>
+                    <strong>{{ employee.name }}</strong>
+                  </div>
+                </td>
+                <td>{{ employee.title }}</td>
+                <td><span class="department-pill">{{ employee.department }}</span></td>
+                <td class="email-cell">{{ employee.email }}</td>
+                <td class="actions-cell">
+                  <button class="text-button" (click)="openEditForm(employee)">Edit</button>
+                  <button class="text-button danger" (click)="deleteEmployee(employee.id)">Delete</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty-state">No employees found. Try another search or add an employee.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer">Showing {{ filteredEmployees.length }} of {{ employees.length }} employees</div>
+    </section>
+  </main>
+</div>
+
+@if (formOpen) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="form-title" (click)="$event.stopPropagation()">
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">EMPLOYEE DETAILS</p>
+          <h2 id="form-title">{{ editingEmployee ? 'Edit employee' : 'Add employee' }}</h2>
+        </div>
+        <button class="close-button" aria-label="Close form" (click)="closeForm()">×</button>
+      </div>
+
+      <form [formGroup]="employeeForm" (ngSubmit)="saveEmployee()">
+        <label>
+          Full name
+          <input formControlName="name" placeholder="e.g. Ananya Gupta">
+          @if (employeeForm.controls.name.touched && employeeForm.controls.name.invalid) {
+            <small class="error">Enter a name with at least 2 characters.</small>
+          }
+        </label>
+        <label>
+          Email address
+          <input formControlName="email" type="email" placeholder="name@example.com">
+          @if (employeeForm.controls.email.touched && employeeForm.controls.email.invalid) {
+            <small class="error">Enter a valid email address.</small>
+          }
+        </label>
+        <label>
+          Job title
+          <input formControlName="title" placeholder="e.g. Software Engineer">
+          @if (employeeForm.controls.title.touched && employeeForm.controls.title.invalid) {
+            <small class="error">Job title is required.</small>
+          }
+        </label>
+        <label>
+          Department
+          <select formControlName="department">
+            <option value="">Select department</option>
+            <option>Engineering</option>
+            <option>Human Resources</option>
+            <option>Finance</option>
+            <option>Marketing</option>
+            <option>Operations</option>
+          </select>
+          @if (employeeForm.controls.department.touched && employeeForm.controls.department.invalid) {
+            <small class="error">Select a department.</small>
+          }
+        </label>
+        <div class="form-actions">
+          <button type="button" class="secondary-button" (click)="closeForm()">Cancel</button>
+          <button type="submit" class="primary-button">{{ editingEmployee ? 'Save changes' : 'Add employee' }}</button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
