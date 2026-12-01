@@ -1,0 +1,8 @@
+/.angular/cache
+/.angular
+/node_modules
+/dist
+/coverage
+*.log
+.DS_Store
+.env
