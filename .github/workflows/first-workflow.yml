@@ -1,27 +1,59 @@
 
+name: Angular CI Pipeline
 
-name: My First Workflow
-
+# When should this workflow execute?
 on:
   push:
     branches:
       - main
+      - develop
 
-  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+
+# Permissions required by this workflow
+permissions:
+  contents: read
+
+# Cancel older runs for the same branch or PR
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  first-job:
+
+  build:
+
+    # GitHub provides an Ubuntu virtual machine
     runs-on: ubuntu-latest
 
     steps:
-      - name: Welcome Message
-        run: echo "Hello! My first GitHub Action is running."
 
-      - name: Display Node Version
-        run: node --version
+      # Step 1: Download repository code
+      - name: Checkout source code
+        uses: actions/checkout@v4
 
-      - name: Display NPM Version
-        run: npm --version
+      # Step 2: Configure Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
 
-      - name: Completion Message
-        run: echo "GitHub Actions workflow completed successfully!"
+      # Step 3: Install dependencies
+      - name: Install dependencies
+        run: npm ci
+
+      # Step 4: Build Angular application
+      - name: Build Angular application
+        run: npm run build
+
+      # Step 5: Upload build output
+      - name: Upload Angular build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: employee-management-build
+          path: dist/employee-management-app/browser/
+          if-no-files-found: error
+          retention-days: 7
